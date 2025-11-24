@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Protocolo STARGATE 30 Dias: Consciência Integrada</title>
+    <style>
+        /* ======================================= */
+        /* 1. DEFINIÇÃO DE CORES (MODO CLARO E ESCURO) */
+        /* ======================================= */
+       
+        :root {
+            --cor-principal: #2c272e;
+            --cor-acento: #da7b07;
+            --cor-fundo: #dbcde0;
+            --cor-texto: #333333;
+            --cor-bloco: rgb(218, 223, 207);
+            --cor-alt-bt: #311e49;
+            
+        }
+        body.dark-mode {
+            --cor-principal: #449c5a;
+            --cor-acento: #9f77d1;
+            --cor-fundo: #121212;
+            --cor-texto: #d3c2c2;
+            --cor-bloco: #1F1F1F;
+            --cor-alt-bt: #311e49;
+        }
+
+        /* ======================================= */
+        /* 2. LAYOUT COM LATERAIS */
+        /* ======================================= */
+        body {
+            font-family: 'Garamond', serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            background-color: var(--cor-fundo);
+            color: var(--cor-texto);
+            display: flex;
+            justify-content: center;
+            transition: background-color 0.3s, color 0.3s;
+            position: relative;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Laterais com estrelas */
+        .lateral {
+            position: fixed;
+            top: 0;
+            width: 200px;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .lateral.esquerda { left: 0; }
+        .lateral.direita { right: 0; }
+
+        /* Estrelas */
+        .estrela {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            opacity: 0;
+            animation: subir linear infinite;
+        }
+        body.dark-mode .estrela {
+            background: #e0f7fa;
+            box-shadow: 0 0 6px #5bd2d6;
+        }
+
+        @keyframes subir {
+            0% {
+                transform: translateY(calc(100vh + 100px));
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px);
+                opacity: 0;
+            }
+
+            
+        }
+
+        /* ======================================= */
+        /* 3. CONTEÚDO CENTRAL */
+        /* ======================================= */
+        .container {
+            width: 90%;
+            max-width: 900px;
+            padding: 40px 20px;
+            background-color: var(--cor-bloco);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            transition: background-color 0.3s, box-shadow 0.3s;
+            position: relative;
+            z-index: 1;
+            border-radius: 12px;
+            margin: 20px 0;
+        }
+
+        /* Títulos */
+        h1 { font-size: 2.5em; color: var(--cor-principal); border-bottom: 3px solid var(--cor-acento); padding-bottom: 10px; margin-bottom: 30px; text-transform: uppercase; letter-spacing: 2px; transition: color 0.3s, border-color 0.3s; }
+        h2 { font-size: 1.8em; color: var(--cor-acento); margin-top: 40px; border-left: 5px solid var(--cor-principal); padding-left: 15px; margin-bottom: 20px; transition: color 0.3s, border-color 0.3s; }
+        h3 { font-size: 1.4em; color: var(--cor-principal); margin-top: 30px; margin-bottom: 15px; transition: color 0.3s; }
+
+        /* Tabelas */
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 0.9em; }
+        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid var(--cor-texto); opacity: 0.7; }
+        th { background-color: var(--cor-principal); color: var(--cor-bloco); text-transform: uppercase; font-weight: bold; opacity: 1; }
+        tr:nth-child(even) { background-color: rgba(100, 255, 218, 0.05); }
+        body.dark-mode tr:nth-child(even) { background-color: rgba(187, 134, 252, 0.05); }
+
+        /* ======================================= */
+        /* 4. CHECKBOXES POR DIA */
+        /* ======================================= */
+        .dia-block {
+            background-color: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 16px;
+            margin: 12px 0;
+            transition: all 0.3s ease;
+        }
+        body.dark-mode .dia-block {
+           background: linear-gradient(135deg, rgba(159, 119, 209, 0.2) rgba(30, 42, 30, 0.6), );
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .dia-header {
+            font-weight: bold;
+            color: var(--cor-acento);
+            margin-bottom: 10px;
+            font-size: 1.1em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 8px;
+            padding-left: 0;
+        }
+        .task-checkbox {
+            margin-right: 10px;
+            margin-top: 2px;
+            accent-color: var(--cor-acento);
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+            flex-shrink: 0;
+            
+        }
+        .task-label {
+            flex: 1;
+            cursor: pointer;
+            transition: opacity 0.2s;
+            font-size: 0.95em;
+        }
+        .task-checkbox:checked + .task-label {
+            opacity: 0.6;
+            text-decoration: line-through;
+            font-style: italic;
+        }
+        ul, ol { list-style-type: none; padding-left: 0; margin: 0; }
+
+        /* Notas */
+        .nota {
+            background-color: rgba(255, 140, 0, 0.1);
+            border-left: 5px solid var(--cor-acento);
+            padding: 15px;
+            margin: 20px 0;
+            font-style: italic;
+            transition: background-color 0.3s;
+            border-radius: 0 8px 8px 0;
+        }
+        body.dark-mode .nota {  background-color: rgba(0, 0, 0, 0.377); }
+
+        /* ======================================= */
+        /* 5. BOTÕES DE CONTROLE */
+        /* ======================================= */
+        .controls {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 12px;
+            z-index: 1000;
+        }
+        #mode-toggle, #reset-progress {
+            width: 40px;
+            height: 40px;
+            background: var(--cor-alt-bt);
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            transition: background 0.3s, transform 0.2s;
+        }
+        #mode-toggle:hover, #reset-progress:hover {
+            background: var(--cor-acento);
+            transform: scale(1.1);
+        }
+        #mode-toggle svg, #reset-progress svg {
+            width: 20px;
+            height: 20px;
+            fill: white;
+        }
+        body:not(.dark-mode) #icon-sun { display: block; }
+        body:not(.dark-mode) #icon-moon { display: none; }
+        body.dark-mode #icon-sun { display: none; }
+        body.dark-mode #icon-moon { display: block; }
+
+        #reset-progress svg {
+            transform: rotate(0deg);
+            transition: transform 0.3s;
+        }
+        #reset-progress:hover svg {
+            transform: rotate(180deg);
+        }
+
+        /* ======================================= */
+        /* 6. CORES DE BACKGROUND POR FASE (MODO ESCURO) */
+        /* ======================================= */
+        body.dark-mode .fase-1 { background-color: #1a1a2e; }
+        body.dark-mode .fase-2 { background-color: #16213e; }
+        body.dark-mode .fase-3 { background-color: #1e2a1e; }
+
+        .fase-block {
+            padding: 25px;
+            border-radius: 12px;
+            margin: 30px 0;
+            border-left: 4px solid var(--cor-acento);
+            transition: background-color 0.4s ease, border-color 0.4s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(135deg, rgba(30, 42, 30, 0.6), rgba(159, 119, 209, 0.2));   
+
+        }
+        body.dark-mode .fase-block {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+        }
+
+        /* ======================================= */
+        /* 7. BARRA DE PROGRESSO */
+        /* ======================================= */
+        .progress-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 280px;
+            background-color: rgba(0, 0, 0, 0.1);
+            border-radius: 12px;
+            padding: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            font-size: 0.9em;
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+        body.dark-mode .progress-container {
+            background-color: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+        }
+
+        .progress-bar {
+            height: 10px;
+            background-color: rgba(0, 0, 0, 0.2);
+            border-radius: 5px;
+            overflow: hidden;
+            margin-top: 6px;
+        }
+        body.dark-mode .progress-bar {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--cor-principal), var(--cor-acento));
+            border-radius: 5px;
+            transition: width 0.5s ease;
+        }
+
+        .progress-text {
+            color: var(--cor-texto);
+            font-weight: bold;
+            text-align: center;
+        }
+
+                /* ======================================= */
+        /* 8. ESTILO DA ÚLTIMA SEÇÃO              */
+        /* ======================================= */
+        .secao-final {
+            background: linear-gradient(135deg, rgba(218, 223, 207, 0.4), rgba(255, 140, 0, 0.15));
+            padding: 25px;
+            border-radius: 12px;
+            border-left: 5px solid var(--cor-acento);
+            margin: 30px 0;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        body.dark-mode .secao-final {
+            background: linear-gradient(135deg, rgba(30, 42, 30, 0.6), rgba(159, 119, 209, 0.2));
+            border-left-color: #9f77d1;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.6);
+        }
+
+        .lista-final {
+            list-style: none;
+            padding-left: 0;
+            margin: 15px 0 0 0;
+        }
+
+        .lista-final li {
+            margin-bottom: 14px;
+            padding-left: 5px;
+            line-height: 1.5;
+        }
+
+        .titulo-item {
+            font-weight: bold;
+            color: var(--cor-acento);
+            font-size: 1.02em;
+        }
+
+        body.dark-mode .titulo-item {
+            color: #da7b07; /* laranja quente no modo escuro pra destacar bem */
+        }
+                /* ======================================= */
+        /* 9. BOTÕES DE LINKS EXTERNOS            */
+        /* ======================================= */
+        .botoes-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-top: 30px;
+            justify-content: center;
+            padding: 10px 0;
+        }
+
+        .btn-externo {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 6px 9px;
+            background-color: var(--cor-principal);
+            color: white;
+            text-decoration: none;
+            font-family: 'Garamond', serif;
+            font-size: 0.95em;
+            font-weight: bold;
+            border-radius: 12px;
+            border: 2px solid var(--cor-acento);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            min-width: 180px;
+            text-align: center;
+        }
+
+        .btn-externo:hover {
+            background-color: var(--cor-acento);
+            color: white;
+            transform: translateY(-3px) scale(1.03);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            border-color: var(--cor-principal);
+        }
+
+        body.dark-mode .btn-externo {
+            background-color: var(--cor-alt-bt);
+            border-color: var(--cor-acento);
+        }
+
+        body.dark-mode .btn-externo:hover {
+            background-color: var(--cor-acento);
+            color: #121212;
+            font-weight: bold;
+        }
+
+        /* Ícones opcionais (se quiser adicionar depois) */
+        .btn-externo::after {
+            content: " ↗";
+            font-size: 0.9em;
+        }
+
+                /* ======================================= */
+        /* 10. CORREÇÃO MOBILE - RESPONSIVIDADE  */
+        /* ======================================= */
+        @media (max-width: 510px) {
+            .container {
+                width: 95% !important;
+                max-width: none !important;
+                padding: 20px 12px !important;
+                margin: 10px auto !important;
+                border-radius: 10px;
+            }
+
+            h1 {
+                font-size: 1.8em !important;
+                letter-spacing: 1px !important;
+            }
+
+            h2 {
+                font-size: 1.5em !important;
+                padding-left: 10px !important;
+            }
+
+            table {
+                font-size: 0.85em !important;
+            }
+
+            th, td {
+                padding: 10px 8px !important;
+                word-wrap: break-word;
+            }
+
+            /* Força a tabela a caber na tela */
+            table {
+                display: block;
+                overflow-x: auto;
+                white-space: nowrap;
+            }
+
+            /* Melhora os blocos de dia no mobile */
+            .dia-block {
+                padding: 14px;
+                margin: 10px 0;
+            }
+
+            .task-label {
+                font-size: 0.92em;
+            }
+
+            /* Botões de links externos ficam em coluna no celular */
+            .botoes-links {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .btn-externo {
+                width: 90%;
+                min-width: auto;
+            }
+        }
+
+        /* Para telas bem pequenas (menos de 380px) */
+        @media (max-width: 380px) {
+            h1 { font-size: 1.6em !important; }
+            h2 { font-size: 1.4em !important; }
+            .container { padding: 15px 10px !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- LATERAL ESQUERDA COM ESTRELAS -->
+    <div class="lateral esquerda"></div>
+
+    <!-- LATERAL DIREITA COM ESTRELAS -->
+    <div class="lateral direita"></div>
+
+    <!-- CONTROLES -->
+    <div class="controls">
+        <button id="mode-toggle" aria-label="Alternar modo escuro/claro">
+            <svg id="icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><path d="M210.2 53.9C217.6 50.8 226 51.7 232.7 56.1L320.5 114.3L408.3 56.1C415 51.7 423.4 50.9 430.8 53.9C438.2 56.9 443.4 63.5 445 71.3L465.9 174.5L569.1 195.4C576.9 197 583.5 202.4 586.5 209.7C589.5 217 588.7 225.5 584.3 232.2L526.1 320L584.3 407.8C588.7 414.5 589.5 422.9 586.5 430.3C583.5 437.7 576.9 443.1 569.1 444.6L465.8 465.4L445 568.7C443.4 576.5 438 583.1 430.7 586.1C423.4 589.1 414.9 588.3 408.2 583.9L320.4 525.7L232.6 583.9C225.9 588.3 217.5 589.1 210.1 586.1C202.7 583.1 197.3 576.5 195.8 568.7L175 465.4L71.7 444.5C63.9 442.9 57.3 437.5 54.3 430.2C51.3 422.9 52.1 414.4 56.5 407.7L114.7 320L56.5 232.2C52.1 225.5 51.3 217.1 54.3 209.7C57.3 202.3 63.9 196.9 71.7 195.4L175 174.6L195.9 71.3C197.5 63.5 202.9 56.9 210.2 53.9zM239.6 320C239.6 275.6 275.6 239.6 320 239.6C364.4 239.6 400.4 275.6 400.4 320C400.4 364.4 364.4 400.4 320 400.4C275.6 400.4 239.6 364.4 239.6 320zM448.4 320C448.4 249.1 390.9 191.6 320 191.6C249.1 191.6 191.6 249.1 191.6 320C191.6 390.9 249.1 448.4 320 448.4C390.9 448.4 448.4 390.9 448.4 320z"/></svg>
+            <svg id="icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><path d="M320 64C178.6 64 64 178.6 64 320C64 461.4 178.6 576 320 576C388.8 576 451.3 548.8 497.3 504.6C504.6 497.6 506.7 486.7 502.6 477.5C498.5 468.3 488.9 462.6 478.8 463.4C473.9 463.8 469 464 464 464C362.4 464 280 381.6 280 280C280 207.9 321.5 145.4 382.1 115.2C391.2 110.7 396.4 100.9 395.2 90.8C394 80.7 386.6 72.5 376.7 70.3C358.4 66.2 339.4 64 320 64z"/></svg>
+        </button>
+
+        <button id="reset-progress" 
+                aria-label="Resetar progresso das tarefas" 
+                title="Resetar todo o progresso (todas as fases)">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free v7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2025 Fonticons, Inc.--><path d="M320 576C178.6 576 64 461.4 64 320C64 178.6 178.6 64 320 64C461.4 64 576 178.6 576 320C576 461.4 461.4 576 320 576zM320 384C302.3 384 288 398.3 288 416C288 433.7 302.3 448 320 448C337.7 448 352 433.7 352 416C352 398.3 337.7 384 320 384zM320 192C301.8 192 287.3 207.5 288.6 225.7L296 329.7C296.9 342.3 307.4 352 319.9 352C332.5 352 342.9 342.3 343.8 329.7L351.2 225.7C352.5 207.5 338.1 192 319.8 192z"/></svg>
+        </button>
+    </div>
+   
+    <div class="container">
+        <h1>Protocolo STARGATE 30 Dias: Consciência Integrada</h1>
+        <p>Um guia de treinamento que cruza as metodologias de <strong>Visualização Remota (RV) do FARSIGHT</strong>, a <strong>Projeção Astral</strong> e o protocolo de <strong>Contato de Consciência (CE-5)</strong> do Dr. Steven Greer.</p>
+        <hr>
+        <h2>Estrutura do Treinamento</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Foco Principal</th>
+                    <th>Duração</th>
+                    <th>Técnica Central</th>
+                    <th>Objetivo</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Fase 1: Enraizamento e Concentração</strong></td>
+                    <td>Dias 1-10</td>
+                    <td>Relaxamento Progressivo + Meditação de Foco</td>
+                    <td>Domínio do estado de <strong>Limiar do Sono</strong> (Hipnagógico/Theta).</td>
+                </tr>
+                <tr>
+                    <td><strong>Fase 2: Expansão da Percepção</strong></td>
+                    <td>Dias 11-20</td>
+                    <td>Visualização Remota Estruturada (FARSIGHT)</td>
+                    <td>Desenvolver a capacidade de <strong>perceber informações</strong> <em>fora</em> do corpo físico.</td>
+                </tr>
+                <tr>
+                    <td><strong>Fase 3: Contato e Projeção Voluntária</strong></td>
+                    <td>Dias 21-30</td>
+                    <td>Projeção Astral Avançada + Intenção CE-5</td>
+                    <td>Alcançar a <strong>Saída Consciente do Corpo</strong> e aplicar a consciência para a intenção de Contato.</td>
+                </tr>
+            </tbody>
+        </table>
+        <hr>
+
+        <!-- FASE 1 -->
+        <div class="fase-block fase-1">
+            <h2>Fase 1 (Dias 1-10): Enraizamento e Concentração</h2>
+            <p><strong>Objetivo:</strong> Atingir e manter o Estado Vibracional (Hipnagógico/Theta).</p>
+            <div class="dias-container"></div>
+            <div class="nota">
+                <strong>Dica:</strong> Pratique todos os dias, mesmo que por pouco tempo. Consistência é essencial.
+            </div>
+        </div>
+        <hr>
+
+        <!-- FASE 2 -->
+        <div class="fase-block fase-2">
+            <h2>Fase 2 (Dias 11-20): Expansão da Percepção (RV FARSIGHT)</h2>
+            <p><strong>Objetivo Diário:</strong> Coletar dados perceptivos de um <strong>Alvo Cego </strong>    usando a estrutura da Visualização Remota Controlada (CRV).</p>
+            <div class="dias-container"></div>
+            <div class="nota">
+                <strong>Regra de Ouro (RV):</strong> Descreva o que você percebe, não o que você acha que é.
+            </div>
+        </div>
+        <hr>
+
+        <!-- FASE 3 -->
+        <div class="fase-block fase-3">
+            <h2>Fase 3 (Dias 21-30): Projeção Voluntária e Intenção de Contato (CE-5)</h2>
+            <p><strong>Objetivo:</strong>  Combinar controle de consciência e percepção expandida para a Projeção Astral (Saída Voluntária) e a Projeção de Contato.</p>
+            <div class="dias-container"></div>
+            <div class="nota">
+                <strong>Dica de Sobrevivência:</strong> O medo interrompe. Mantenha a calma. 
+            </div>
+        </div>
+        <hr>
+
+                        <h2>Princípios Fundamentais</h2>
+        <ul>
+            <li><strong>Disciplina:</strong> O sucesso depende da consistência e da prática diária.</li>
+            <li><strong>Registro:</strong> Documentar é crucial para analisar a precisão da RV e a clareza da Projeção.</li>
+            <li><strong>Intenção:</strong> Comece cada sessão com uma intenção clara e de alta frequência (paz, conhecimento).</li>
+        </ul>
+
+        <hr>
+
+        <!-- ÚLTIMA SEÇÃO COM FUNDO E CORES DIFERENTES -->
+                <!-- ÚLTIMA SEÇÃO COM BOTÕES DE LINKS -->
+        <div class="secao-final">
+            <h2>Recomendações Práticas e Cuidados</h2>
+            <ul class="lista-final">
+                <li><span class="titulo-item">Hidrate-se e alimente-se bem:</span> Práticas intensas de consciência alterada consomem energia sutil e física. </li>
+                <li><span class="titulo-item">Horário fixo:</span> O corpo e a mente respondem melhor quando as sessões ocorrem sempre no mesmo horário.</li>
+                <li><span class="titulo-item">Ambiente sagrado:</span> Mantenha o local de prática limpo, silencioso e livre de interferência de eletrônicos sempre que possível.</li>
+                <li><span class="titulo-item">Proteção energética:</span> Antes de cada sessão, visualize uma esfera ou coluna de luz branca/dourada ao seu redor. Isso reforça a intenção de trabalhar apenas com energias de alta frequência.</li>
+                <li><span class="titulo-item">Evite álcool e substâncias:</span> Elas distorcem a percepção sutil e podem atrair espíritos de baixa vibração</li>
+                <li><span class="titulo-item">Respeite seus limites:</span> Caso sinta medo intenso, tontura forte ou mal-estar, interrompa imediatamente, volte ao corpo físico e faça grounding (pisar descalço na terra, tomar água, comer algo salgado).</li>
+                <li><span class="titulo-item">Compartilhamento seletivo:</span>Fale sobre suas experiências apenas com pessoas que respeitem e compreendam o processo. Críticas ou descrença alheia podem enfraquecer sua confiança.</li>
+                <center><li><span class="titulo-item">Abaixo alguns links de vídeos indicados para os viajantes de primeira viagem.</li></center>
+            </ul>
+
+
+            <!-- 4 BOTÕES DE LINKS EXTERNOS -->
+            <div class="botoes-links">
+                <a href="https://www.youtube.com/watch?v=1rHDIEleEpI&pp=ygURc3RldmVuIGdyZWVyIGNlNSA%3D" target="_blank" class="btn-externo">
+                    Palestra CE-5 com Dr. Steven Greer
+                </a>
+                <a href="https://www.youtube.com/watch?v=s-QbfuXt5us&list=PLhkrTycJfG_pPTdlWri2PJyf1pxxD7uTc" target="_blank" class="btn-externo">
+                    Método de Visão Remota completo FARSIGHT Institute
+                </a>
+                <a href="https://www.youtube.com/watch?v=sG2p2FpmRNU&list=PL4i5CG-o3OoGrwn6h8THrmS5BRf5tfAku" target="_blank" class="btn-externo">
+                    Curso completo de Viagem Astral
+                </a>
+                <a href="https://www.cia.gov/readingroom/docs/CIA-RDP96-00788R001700210016-5.pdf" target="_blank" class="btn-externo">
+                    Documento Real da CIA - Gateway Process
+                </a>
+            </div>
+        </div>
+
+        <hr>
+
+        <hr>
+<!-- FOOTER -->
+<footer style="
+    margin-top: 40px;
+    padding: 10px;
+    text-align: center;
+    font-size: 0.85em;
+    color: var(--cor-texto);
+    opacity: 0.7;
+    border-top: 1px solid rgba(255,255,255,0.15);
+    background: rgba(0,0,0,0.05);
+">
+    <p style="margin: 8px 0;">
+        Powered by <strong style="color: var(--cor-acento);">Grok</strong> & <strong style="color: var(--cor-acento);">JoaoBella</strong>
+    </p>
+    <p style="margin: 4px 0; font-size: 0.8em;">
+        Protocolo STARGATE 30 Dias • Consciência Integrada • 2025
+    </p>
+</footer>
+    </div>
+
+        
+
+    </div>
+
+    <!-- BARRA DE PROGRESSO -->
+    <div class="progress-container">
+        <div class="progress-text">Progresso: 0/0 tarefas (0%)</div>
+        <div class="progress-bar">
+            <div class="progress-fill" style="width: 0%"></div>
+        </div>
+    </div>
+   
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const toggleButton = document.getElementById('mode-toggle');
+            const resetButton = document.getElementById('reset-progress');
+            const body = document.body;
+            const progressText = document.querySelector('.progress-text');
+            const progressFill = document.querySelector('.progress-fill');
+
+            // === MODO ESCURO ===
+            const savedMode = localStorage.getItem('theme');
+            if (savedMode === 'dark') {
+                body.classList.add('dark-mode');
+            } else if (savedMode === 'light') {
+                body.classList.remove('dark-mode');
+            } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                body.classList.add('dark-mode');
+            }
+
+            toggleButton.addEventListener('click', () => {
+                const isDarkMode = body.classList.toggle('dark-mode');
+                localStorage.setItem('theme', isDarkMode ? 'dark' : 'light');
+            });
+
+            // === CRIAR ESTRELAS NAS LATERAIS ===
+            const criarEstrela = (container) => {
+                const estrela = document.createElement('div');
+                estrela.className = 'estrela';
+                const tamanho = Math.random() * 3 + 1;
+                estrela.style.width = `${tamanho}px`;
+                estrela.style.height = `${tamanho}px`;
+                estrela.style.left = `${Math.random() * 100}%`;
+                estrela.style.animationDuration = `${Math.random() * 8 + 7}s`;
+                estrela.style.animationDelay = `${Math.random() * 5}s`;
+                container.appendChild(estrela);
+                setTimeout(() => estrela.remove(), 15000);
+            };
+
+            const laterais = document.querySelectorAll('.lateral');
+            laterais.forEach(lateral => {
+                setInterval(() => criarEstrela(lateral), 800);
+            });
+
+            // === GERAR 10 DIAS POR FASE ===
+            const fases = [
+                {
+                    id: 'f1',
+                    manha: ['Meditação de Respiração: Foco total na respiração (ex: 4-7-8, repetição 10x).', 'Intenção (CE-5): Afirmar 3 vezes a intenção clara de expandir a consciência e receber informações/contato. Afirmar intenção de expansão (3x)'],
+                    noite: ['Relaxamento Muscular Progressivo: Tensionar e soltar cada grupo muscular, dos pés à cabeça', 'Simulação de Movimento Astral: Tentar "mover" um dedo ou mão apenas com a mente.(A força do movimento não passa pro físico.)', 'Registro: Anotar sensações, imagens ou "piscadas" de luz/som no diário. Anote tudo, não se sabe o que pode ser importante.']
+                },
+                {
+                    id: 'f2',
+                    manha: ['Repetir as técnicas de relaxamento e respiração da Fase 1.', 'Intenção (CE-5): Projetar a intenção de contato consciente e percepção para o universo.'],
+                    noite: ['Receber um Alvo Cego: Obtenha uma coordenada aleatória (9 dígitos). Esse código precisa representar um local (não são coordenadas de gps, são números aleatórios que devem representar um local) Concentre-se no código.', 'Fase de Sensação: Escreva a coordenada. Deixe surgir a primeira impressão (água? som? escuro?)', 'Desenho e Layout: Desenhe o primeiro layout ou forma geral do local.', 'Foco FARSIGHT: Concentre-se nas sensações emocionais e temperaturas que você sente ao se concentrar no alvo.']
+                },
+                {
+                    id: 'f3',
+                    manha: ['Alvo Astral: Defina um local específico para visitar astralmente (ex: espaço, deserto, montanha).', 'Intenção CE-5: Projete mensagens telepáticas de Paz e Conhecimento para o Alvo Astral.'],
+                    noite: ['Indução do Estado Vibracional: Procure o zumbido ou vibração após relaxamento. Intensifique-o.', 'Técnica de Saída: Pratique uma técnica consistente (Rotação, Cordão de Prata, Flutuação).', 'Foco e Lucidez: Se projetar, estabilizar sensações e ir ao Alvo Astral definido pela manhã.']
+                }
+            ];
+
+            let totalCheckboxes = 0;
+
+            fases.forEach((fase, faseIndex) => {
+                const container = document.querySelectorAll('.dias-container')[faseIndex];
+                for (let dia = 1; dia <= 10; dia++) {
+                    const diaNum = (faseIndex * 10) + dia;
+                    const diaBlock = document.createElement('div');
+                    diaBlock.className = 'dia-block';
+
+                    diaBlock.innerHTML = `
+                        <div class="dia-header">Dia ${diaNum}</div>
+                        <strong>Manhã:</strong>
+                        <ul>
+                            ${fase.manha.map((tarefa, i) => `
+                                <li class="task-item">
+                                    <input type="checkbox" id="${fase.id}-d${dia}-m${i+1}" class="task-checkbox">
+                                    <label for="${fase.id}-d${dia}-m${i+1}" class="task-label">${tarefa}</label>
+                                </li>
+                            `).join('')}
+                        </ul>
+                        <strong>Noite:</strong>
+                        <ul>
+                            ${fase.noite.map((tarefa, i) => `
+                                <li class="task-item">
+                                    <input type="checkbox" id="${fase.id}-d${dia}-n${i+1}" class="task-checkbox">
+                                    <label for="${fase.id}-d${dia}-n${i+1}" class="task-label">${tarefa}</label>
+                                </li>
+                            `).join('')}
+                        </ul>
+                    `;
+
+                    container.appendChild(diaBlock);
+                    totalCheckboxes += fase.manha.length + fase.noite.length;
+                }
+            });
+
+                        // === PERSISTÊNCIA E PROGRESSO ===
+            const checkboxes = document.querySelectorAll('.task-checkbox');
+            let checkedCount = 0;
+            let ultimoDiaMarcado = 0;
+
+            const updateProgress = () => {
+                checkedCount = Array.from(checkboxes).filter(cb => cb.checked).length;
+                const percentage = totalCheckboxes > 0 ? (checkedCount / totalCheckboxes) * 100 : 0;
+                progressText.textContent = `Progresso: ${checkedCount}/${totalCheckboxes} tarefas (${Math.round(percentage)}%)`;
+                progressFill.style.width = `${percentage}%`;
+
+                // Detecta o último dia que tem pelo menos 1 tarefa marcada
+                let ultimoDiaComTarefa = 0;
+                checkboxes.forEach(cb => {
+                    if (cb.checked) {
+                        const match = cb.id.match(/f\d-d(\d+)/); // pega o número do dia (ex: d22)
+                        if (match) {
+                            const diaAtual = parseInt(match[1]) + (cb.id.includes('f2') ? 10 : cb.id.includes('f3') ? 20 : 0);
+                            if (diaAtual > ultimoDiaComTarefa) ultimoDiaComTarefa = diaAtual;
+                        }
+                    }
+                });
+
+                ultimoDiaMarcado = ultimoDiaComTarefa;
+            };
+
+            checkboxes.forEach(checkbox => {
+                const id = checkbox.id;
+                const saved = localStorage.getItem(`task_${id}`);
+                if (saved === 'true') {
+                    checkbox.checked = true;
+                    checkedCount++;
+                }
+
+                checkbox.addEventListener('change', () => {
+                    localStorage.setItem(`task_${id}`, checkbox.checked);
+                    updateProgress();
+                });
+            });
+
+            updateProgress();
+
+            // === ROLAR AUTOMATICAMENTE PARA O ÚLTIMO DIA MARCADO ===
+            setTimeout(() => {
+                let alvo;
+                if (ultimoDiaMarcado > 0 && ultimoDiaMarcado < 30) {
+                    // Vai para o PRÓXIMO dia que ainda não foi concluído
+                    alvo = document.getElementById(`dia${ultimoDiaMarcado + 1}`);
+                    if (!alvo) alvo = document.getElementById(`dia${ultimoDiaMarcado}`);
+                } else if (ultimoDiaMarcado === 30) {
+                    // Terminou tudo → vai pro final (seção de recomendações)
+                    alvo = document.querySelector('.secao-final');
+                } else {
+                    // Nunca marcou nada → fica no topo
+                    window.scrollTo(0, 0);
+                    return;
+                }
+
+                if (alvo) {
+                    alvo.scrollIntoView({ 
+                        behavior: 'smooth',
+                        block: 'center'
+                    });
+
+                    // Pequeno destaque visual no dia atual
+                    alvo.style.transition = 'background 0.6s';
+                    alvo.style.background = 'rgba(255, 215, 0, 0.25)';
+                    setTimeout(() => {
+                        alvo.style.background = '';
+                    }, 2000);
+                }
+            }, 300); // espera um pouquinho pra tudo carregar
+
+            // === RESETAR PROGRESSO ===
+            resetButton.addEventListener('click', () => {
+                if (confirm('Tem certeza que deseja resetar TODO o progresso das 3 fases?')) {
+                    checkboxes.forEach(cb => {
+                        cb.checked = false;
+                        localStorage.removeItem(`task_${cb.id}`);
+                    });
+                    updateProgress();
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    alert('Progresso resetado!');
+                }
+            });
+        });
+    </script>
+    
+</body>
+</html>
